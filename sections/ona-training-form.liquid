@@ -53,6 +53,22 @@
           <input required type="text" id="ona-training-name-{{ section.id }}" name="contact[name]" autocomplete="name" value="{{ form.name | escape }}">
           <label for="ona-training-email-{{ section.id }}">Email</label>
           <input required type="email" id="ona-training-email-{{ section.id }}" name="contact[email]" autocomplete="email" value="{{ form.email | escape }}">
+          {%- liquid
+            comment
+              Required training location. Shopify delivers this native contact form to a
+              single store inbox and cannot route by field, so the value is surfaced in the
+              notification email as "Training location: ..." for a forwarding rule per city
+              (Canberra -> canberratraining@, Sydney -> sydneytraining@, Melbourne ->
+              melbournetraining@). Keep the option text stable: the inbox filters match on it.
+            endcomment
+          -%}
+          <label for="ona-training-location-{{ section.id }}">Training location</label>
+          <select required id="ona-training-location-{{ section.id }}" name="contact[Training location]" autocomplete="off">
+            <option value="" disabled selected>Select a location</option>
+            <option value="Canberra (ACT)">Canberra (ACT)</option>
+            <option value="Sydney (NSW)">Sydney (NSW)</option>
+            <option value="Melbourne (Vic)">Melbourne (Vic)</option>
+          </select>
           <label for="ona-training-message-{{ section.id }}">How can we help?</label>
           <textarea required id="ona-training-message-{{ section.id }}" name="contact[body]" rows="5">{{ form.body | escape }}</textarea>
           <button type="submit" class="button">Send enquiry</button>
