@@ -44,9 +44,9 @@
             endif
           -%}
           {% if form.posted_successfully? and form_matches %}
-            <p role="status">Thank you. Your enquiry has been sent.</p>
+            <p role="status" class="ona-legacy-contact-form__status">Thank you &mdash; your enquiry has been sent. We'll be in touch soon.</p>
           {% elsif form.errors and form_matches %}
-            <div role="alert">{{ form.errors | default_errors }}</div>
+            <div role="alert" class="ona-legacy-contact-form__alert">{{ form.errors | default_errors }}</div>
           {% endif %}
           <input type="hidden" name="contact[subject]" value="Barista training enquiry">
           <label for="ona-training-name-{{ section.id }}">Name</label>
