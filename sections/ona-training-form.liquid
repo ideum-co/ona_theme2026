@@ -13,50 +13,24 @@
       </div>
       <div class="right-box wowo fadeInUp">
         <h2>Enquire about barista training</h2>
-        {%- assign form_id = 'ona-training-' | append: section.id -%}
         {%- comment -%}
-          SYNC HAZARD -- read before editing.
+          The enquiry form is Powerful Form Builder form 112210 ("Barista Courses
+          Contact Form"), rendered by the app's global theme app embed -- not the
+          native Shopify contact form and not an app shortcode. It routes by
+          Training location (Canberra to canberratraining@, Sydney to
+          sydneytraining@, Melbourne to melbournetraining@), stores every
+          submission in the app, and sends the customer an auto-reply; the native
+          contact form could do none of those. data-id is base64 of the form id
+          ("MTEyMjEw" = 112210). If the app is ever uninstalled the div renders
+          empty rather than leaking literal text.
 
-          This is one of three files the Shopify GitHub integration has twice failed to
-          deliver to theme 154676789439. PR #175's copy was genuinely invalid (a filter
-          pipeline inside the form tag's argument list). PR #183's copy is valid: on
-          2026-10-19 these exact bytes were upserted to a scratch theme through the Admin
-          API and accepted, with a checksum matching the repository file. The integration
-          is not objecting to the content -- it skipped these three files and does not
-          revisit a file until its content changes again, which is what this comment is
-          for.
-
-          AFTER MERGING, COMPARE THE THEME'S checksumMd5 AGAINST md5sum OF THIS FILE. A
-          clean merge is not evidence the storefront received it; until those match, the
-          page still renders the literal app shortcode to customers.
+          SYNC HAZARD -- read before editing. This file is one the Shopify GitHub
+          integration has failed to deliver to the published theme before; it does
+          not revisit a file until its content changes again. After this reaches
+          the live branch, compare the theme's checksumMd5 with md5sum of this file
+          before trusting the storefront received it.
         {%- endcomment -%}
-        {% form 'contact', id: form_id, class: 'ona-legacy-contact-form' %}
-          <input type="hidden" name="contact[id]" value="{{ form_id }}">
-          {%- liquid
-            comment
-              Shopify exposes one form result to every contact form on the page, so an
-              unguarded success or error message appears on forms the customer never
-              submitted. Match on the posted contact[id], as blocks/contact-form.liquid does.
-            endcomment
-            assign form_matches = false
-            if form.id == form_id or form.id == blank
-              assign form_matches = true
-            endif
-          -%}
-          {% if form.posted_successfully? and form_matches %}
-            <p role="status">Thank you. Your enquiry has been sent.</p>
-          {% elsif form.errors and form_matches %}
-            <div role="alert">{{ form.errors | default_errors }}</div>
-          {% endif %}
-          <input type="hidden" name="contact[subject]" value="Barista training enquiry">
-          <label for="ona-training-name-{{ section.id }}">Name</label>
-          <input required type="text" id="ona-training-name-{{ section.id }}" name="contact[name]" autocomplete="name" value="{{ form.name | escape }}">
-          <label for="ona-training-email-{{ section.id }}">Email</label>
-          <input required type="email" id="ona-training-email-{{ section.id }}" name="contact[email]" autocomplete="email" value="{{ form.email | escape }}">
-          <label for="ona-training-message-{{ section.id }}">How can we help?</label>
-          <textarea required id="ona-training-message-{{ section.id }}" name="contact[body]" rows="5">{{ form.body | escape }}</textarea>
-          <button type="submit" class="button">Send enquiry</button>
-        {% endform %}
+        <div class="globo-formbuilder" data-id="MTEyMjEw"></div>
       </div>
     </div>
   </div>
