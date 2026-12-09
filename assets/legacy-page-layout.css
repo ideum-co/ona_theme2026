@@ -227,6 +227,13 @@
 #MainContent .ona-legacy-contact-form :is(input,textarea,select) { display:block; width:100%; min-width:0; border:1px solid currentColor; background:transparent; color:inherit; border-radius:0; padding:12px; font:inherit; }
 #MainContent .ona-legacy-contact-form textarea { resize:vertical; }
 #MainContent .ona-legacy-contact-form button { margin-block-start:12px; justify-self:start; }
+/* Prominent confirmation / error after submit. The default was an unstyled one-line
+   message customers routinely miss, so they can't tell the enquiry went through. */
+#MainContent .ona-legacy-contact-form__status,
+#MainContent .ona-legacy-contact-form__alert { display:block; padding:16px 18px; font-size:16px; font-weight:600; line-height:1.35; }
+#MainContent .ona-legacy-contact-form__status { background:#441925; color:#f4f3e9; }
+#MainContent .ona-legacy-contact-form__status::before { content:'\2713\00a0'; }
+#MainContent .ona-legacy-contact-form__alert { background:transparent; border:2px solid #b00020; color:#b00020; }
 
 /*
  * Wholesale enquiry form wrapper.
