@@ -44,8 +44,10 @@ test('no Liquid filter is piped inside a form tag argument list', () => {
 });
 
 test('each restored legacy enquiry form posts to Shopify contact', () => {
+  // ona-training-form.liquid is deliberately excluded: /pages/barista-courses now
+  // embeds Powerful Form Builder form 112210 (per-state routing, stored
+  // submissions, auto-reply) instead of a native contact form.
   for (const path of [
-    'sections/ona-training-form.liquid',
     'sections/ona-expericences-content.liquid',
   ]) {
     const source = read(path);
@@ -67,8 +69,10 @@ test('each restored form only shows feedback for its own submission', () => {
   // blocks/contact-form.liquid solves this by posting a hidden contact[id] and
   // comparing it with form.id; mirror that rather than trusting the HTML id.
   // Codex, PR #178.
+  // ona-training-form.liquid is excluded: it no longer renders a native contact
+  // form (it embeds Powerful Form Builder 112210), so the discriminator guard
+  // does not apply.
   for (const path of [
-    'sections/ona-training-form.liquid',
     'sections/ona-expericences-content.liquid',
   ]) {
     const source = read(path);
