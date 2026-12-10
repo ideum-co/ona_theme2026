@@ -738,7 +738,10 @@ test('the Learn tiles map to a block a merchant can actually add', () => {
  * blocker recorded only in the shared paragraph is a blocker that row does not have.
  */
 test('the contact-form gap rows record the validation mismatch', () => {
-  const legacy = ['ona-training-form', 'ona-expericences-content'];
+  // ona-training-form is no longer a native contact form -- /pages/barista-courses
+  // embeds Powerful Form Builder 112210 -- so ona-expericences-content is the only
+  // remaining legacy {% form 'contact' %} section the contact-form gap applies to.
+  const legacy = ['ona-expericences-content'];
 
   for (const name of legacy) {
     const source = readFileSync(join(root, 'sections', `${name}.liquid`), 'utf8');
@@ -837,7 +840,7 @@ test('the contact-form gap rows record the validation mismatch', () => {
   const prerequisite = units.filter(
     (unit) => legacy.some((name) => unit.includes(name)) && /subject/i.test(unit)
   );
-  assert.ok(prerequisite.length >= 4, `only ${prerequisite.length} units raise the subject blocker; the probe is broken`);
+  assert.ok(prerequisite.length >= 2, `only ${prerequisite.length} units raise the subject blocker; the probe is broken`);
   const silent = prerequisite.filter((unit) => !/required/.test(unit));
   assert.deepEqual(
     silent.map((unit) => unit.split('\n')[0].slice(0, 70)),
