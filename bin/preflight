@@ -1,0 +1,56 @@
+#!/bin/sh
+#
+# bin/preflight -- run the theme's checks locally, before a merge.
+#
+# Why this exists
+# ---------------
+# `main` is wired to the published theme through the Shopify GitHub
+# integration, so a merge to main is a deploy to the live store.
+#
+# CI (.github/workflows/tests.yml) runs this same suite, but it is NOT a
+# required status check on `main`:
+#
+#   required_status_checks: { contexts: [], checks: [] }
+#   required_approving_review_count: 0
+#
+# That means a pull request stays mergeable when GitHub Actions is
+# unavailable, queued, or simply never runs -- and nothing would stop a
+# broken template from reaching customers. This script is the offline
+# equivalent of that gate. It needs no install step and no dependencies:
+# the suite is plain node:test over tests/*.test.mjs.
+#
+# Usage
+# -----
+#   ./bin/preflight
+#
+# Exit status
+#   0  checks passed -- safe to merge
+#   1  checks failed -- do not merge
+#   2  prerequisite missing (node)
+#
+set -eu
+
+cd "$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "preflight: node is not installed; cannot run the theme tests." >&2
+  exit 2
+fi
+
+echo "preflight: node $(node --version)"
+echo "preflight: $(ls tests/*.test.mjs | wc -l | tr -d ' ') test files"
+echo
+
+# Unquoted on purpose so the shell expands the glob: node's own --test glob
+# support postdates the Node 20 line, where a quoted pattern fails with
+# "Could not find '.../tests/*.test.mjs'". Same reasoning as the CI workflow.
+# shellcheck disable=SC2086
+if node --test tests/*.test.mjs; then
+  echo
+  echo "preflight: PASS -- safe to merge."
+  exit 0
+fi
+
+echo
+echo "preflight: FAIL -- do not merge. Fix the failures above first." >&2
+exit 1

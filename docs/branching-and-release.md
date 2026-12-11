@@ -445,9 +445,12 @@ Paste into the body of every `staging-v2` → `main` PR:
 
 ```markdown
 ## Release checklist
-- [ ] `node --test tests/*.test.mjs` passes locally (98+ pass, 0 fail) — leave
-      the glob **unquoted** so the shell expands it; node's own `--test` glob
-      handling is newer than the Node 20 line and a quoted pattern fails there
+- [ ] `./bin/preflight` passes locally (609+ pass, 0 fail). It wraps
+      `node --test tests/*.test.mjs`, keeping the glob **unquoted** so the shell
+      expands it — node's own `--test` glob handling is newer than the Node 20
+      line and a quoted pattern fails there — and prints an explicit
+      `PASS -- safe to merge` / `FAIL -- do not merge` verdict with a non-zero
+      exit status, so it is also the gate to run when Actions is unavailable
 - [ ] `staging-v2` previewed on the staging theme, on desktop **and a real phone**
 - [ ] No `templates/*.json` or `config/settings_data.json` touched
       — or, if touched: live checksum read and recorded below. An unequal
@@ -506,6 +509,9 @@ Paste into the body of every `staging-v2` → `main` PR:
   Settings → Branches → `main` → Require status checks → add **`unit`**, and
   the same for `staging-v2`. Until then the first checklist item is still
   honour-system; it is just now honour-system with evidence next to it.
+  **`bin/preflight` is that step made one command**: it runs the same suite
+  offline, needs no install, and exits non-zero on failure — so a merge can
+  still be gated when Actions is unavailable, queued, or never runs.
 - **The page templates are in git; the Horizon implementations are not.** An
   earlier version of this bullet called the theme the system of record for them.
   That is false, and believing it makes recovery depend on keeping a Shopify
