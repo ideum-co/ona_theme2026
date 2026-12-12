@@ -277,37 +277,47 @@ test('product.merch.json keeps the editor-wired merch PDP', () => {
   // The whole disabled set, at every depth, for the reason given in the
   // index.json test above.
   //
-  // The two entries that matter most are the tabs: this template switches OFF
-  // both `product_tab_ePcCkQ` (Profile) and `product_tab_4tzPxX` (Brew Guide),
-  // which `templates/product.json` leaves on. That is the merch template doing
-  // its job -- a t-shirt has no tasting profile and no recipe -- and it is why
-  // the "TASTES LIKE" label with nothing after it is not a merch problem.
+  // The tabs are the entries that matter most. This template switches OFF
+  // `product_tab_4tzPxX` (Brew Guide) and, since 2026-12-11,
+  // `product_tab_faqs_Jv4Wmd` (FAQs), leaving only `product_tab_ePcCkQ` --
+  // relabelled "Description" in the editor in that same save, because it
+  // renders the product's own description, not a tasting profile.
+  // `templates/product.json` leaves Brew Guide on. Dropping it is the merch
+  // template doing its job -- a t-shirt has no recipe -- and it is why the
+  // "TASTES LIKE" label with nothing after it is not a merch problem.
   //
   // It is, however, an equipment problem, and not because of this file: 21
   // Brew Gear products carry `templateSuffix: "product-2"` and one carries
   // "product-3", and neither template exists on the theme or in this repo. The
   // storefront falls back to `templates/product.json`, so a V60 dripper renders
-  // the coffee Profile tab. Re-pointing those products at this template is the
-  // fix -- but not before the FAQs tab below exists here, which is the one
-  // thing those products would otherwise lose.
+  // the coffee Profile tab. Re-pointing those products at this template was
+  // meant to be the fix, guarded by the FAQs tab below so they would not lose
+  // their FAQs on the way.
   //
-  // The FAQs tab is the one thing this template was missing that its products
-  // actually have. `custom.accordion` is populated on 11 of the ACTIVE Brew
-  // Gear products still pointed at product-2/product-3, and on two products
-  // already on this template -- hario-v60-filter-papers-1 and
-  // water-for-good-bottle -- whose FAQs have therefore never rendered. The
-  // other coffee-only sections are safe to lose: not one equipment product has
+  // That guard is currently OFF. The FAQs tab was disabled in the theme editor
+  // on 2026-12-11 and now sits in the disabled list below. The tab block still
+  // exists, so this file is still the right destination, but while it is
+  // disabled, re-pointing a product here DOES cost it its FAQs. Switch the tab
+  // back on before reassigning anything.
+  //
+  // What that costs today, verified against the live storefront 2026-12-12:
+  // `custom.accordion` is populated on 11 of the ACTIVE Brew Gear products
+  // still pointed at product-2/product-3, and on two ACTIVE products already on
+  // this template -- hario-v60-filter-papers-1 (4 entries) and
+  // water-for-good-bottle (2) -- whose FAQs now render nowhere. The V60 PDP
+  // serves exactly one tab panel and no FAQ markup at all. The other
+  // coffee-only sections are safe to lose: not one equipment product has
   // origin_intro, producer, brew_guide_intro, who_is_for or profile_image.
   //
   // blocks/product-faqs.liquid emits nothing without an answerable FAQ and
-  // #236 prunes the empty tab, so a t-shirt is unaffected by this being here.
-  // Reassigning products to this template is only non-destructive while it
-  // stays.
+  // #236 prunes the empty tab, so re-enabling the tab leaves a t-shirt
+  // unaffected -- that pruning, not this disabled flag, is what keeps FAQs off
+  // merch.
   {
     const tabs = sections.product_tabs_fW4maV;
     assert.ok(
       tabs.block_order.includes('product_tab_faqs_Jv4Wmd'),
-      'the merch PDP must carry the FAQs tab, or reassigned products lose their FAQs',
+      'the merch PDP must keep the FAQs tab block, so re-enabling it stays a flag flip',
     );
     const faqTab = tabs.blocks.product_tab_faqs_Jv4Wmd;
     assert.equal(faqTab.settings.label, 'FAQs');
@@ -367,7 +377,17 @@ test('product.merch.json keeps the editor-wired merch PDP', () => {
     // `fallback_to_product_description` flag #381 added to `blocks/text.liquid`.
     // Enabling it finishes that containment instead of undoing it, and it is
     // what keeps merch descriptions on the page now that the duplicate below
-    // Add to cart is removed. The mock specifies Profile + FAQs for non-coffee.
+    // Add to cart is removed. The mock specifies Profile + FAQs for non-coffee,
+    // which this template now delivers as Description + (disabled) FAQs.
+    //
+    // `product_tab_faqs_Jv4Wmd` (FAQs) was disabled in the theme editor on
+    // 2026-12-11, in the same save that relabelled the Description tab, and
+    // picked up when the live template was reconciled back into git on
+    // 2026-12-12. The editor's decision stands; this entry records it rather
+    // than reversing it. The cost is set out above: six FAQ entries across two
+    // ACTIVE products stop rendering, and re-pointing the product-2/product-3
+    // Brew Gear products here is destructive until the tab is switched on.
+    'product_tabs_fW4maV.product_tab_faqs_Jv4Wmd',
     'section_EhyeAD',
     'story',
     'story_video_VUwQ6f',

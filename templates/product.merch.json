@@ -90,11 +90,12 @@
               "type": "pdp-product-summary",
               "settings": {
                 "description": "",
-                "badge_namespace": "",
-                "badge_key": "",
                 "show_rating": true,
                 "rating_value": 5,
                 "rating_count": 0,
+                "badge_namespace": "",
+                "badge_key": "",
+                "badge_field": "",
                 "namespace": "accentuate",
                 "description_key": "tastes_like",
                 "badge_size": 18,
@@ -264,6 +265,7 @@
                   "name": "t:names.title",
                   "settings": {
                     "text": "<h1>{{ closest.product.title }}</h1>",
+                    "fallback_to_product_description": false,
                     "width": "fit-content",
                     "max_width": "normal",
                     "alignment": "left",
@@ -310,6 +312,8 @@
                 "ona_promo_tags": {
                   "type": "ona-product-tags",
                   "settings": {
+                    "tag_alignment": "left",
+                    "tag_font_size": 14,
                     "padding-block-start": 0,
                     "padding-block-end": 0
                   },
@@ -418,6 +422,11 @@
         "gap": 32,
         "enable_sticky_add_to_cart": true,
         "background_color": "{{ settings.color_palette.color1 }}",
+        "text_color": "",
+        "color_source": "product",
+        "color_namespace": "custom",
+        "background_color_key": "pdp_background_color",
+        "text_color_key": "pdp_text_color",
         "padding-block-start": 0,
         "padding-block-end": 0
       }
@@ -485,7 +494,7 @@
         "product_tab_ePcCkQ": {
           "type": "product-tab",
           "settings": {
-            "label": "Profile"
+            "label": "Description"
           },
           "blocks": {
             "text_C78MjG": {
@@ -495,11 +504,11 @@
                 "text": "",
                 "fallback_to_product_description": true,
                 "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
+                "max_width": "none",
+                "alignment": "center",
                 "type_preset": "custom",
                 "font": "var(--font-body--family)",
-                "font_size": "1.25rem",
+                "font_size": "1.125rem",
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
@@ -530,6 +539,7 @@
         },
         "product_tab_faqs_Jv4Wmd": {
           "type": "product-tab",
+          "disabled": true,
           "settings": {
             "label": "FAQs"
           },
@@ -538,7 +548,8 @@
               "type": "product-faqs",
               "settings": {
                 "heading": ""
-              }
+              },
+              "blocks": {}
             }
           },
           "block_order": [
@@ -550,6 +561,15 @@
         "product_tab_ePcCkQ",
         "product_tab_4tzPxX",
         "product_tab_faqs_Jv4Wmd"
+      ],
+      "custom_css": [
+        ".readmore-wrapper {margin-top: 15px;}",
+        ".readmore-wrapper > summary {display: block; cursor: pointer; font-weight: 600; text-decoration: underline; list-style: none; width: fit-content;}",
+        "summary::-webkit-details-marker,.readmore-less,[open] .readmore-more {display: none;}",
+        "[open] .readmore-less {display: inline;}",
+        ".readmore-text {margin-top: 15px;}",
+        ".readmore-wrapper[open] {display: flex; flex-direction: column;}",
+        "[open] > summary {order: 2; margin-top: 15px;}"
       ],
       "name": "Product tabs",
       "settings": {
@@ -774,6 +794,7 @@
               "name": "t:names.heading",
               "settings": {
                 "text": "<p>Who's Maple For?</p>",
+                "fallback_to_product_description": false,
                 "width": "fit-content",
                 "max_width": "normal",
                 "alignment": "left",
@@ -799,6 +820,7 @@
               "type": "text",
               "settings": {
                 "text": "<p><strong>THE MILK COFFEE LOVER</strong><br/>Rich, sweet and balanced in a flat white, latte or cappuccino.</p>",
+                "fallback_to_product_description": false,
                 "width": "fit-content",
                 "max_width": "narrow",
                 "alignment": "left",
@@ -824,6 +846,7 @@
               "type": "text",
               "settings": {
                 "text": "<p><strong>THE EVERYDAY DRINKER</strong><br/>Comfortable enough for your morning routine, interesting enough to keep coming back to.</p>",
+                "fallback_to_product_description": false,
                 "width": "fit-content",
                 "max_width": "narrow",
                 "alignment": "left",
@@ -849,6 +872,7 @@
               "type": "text",
               "settings": {
                 "text": "<p>THE HOME BARISTA<br/>A forgiving, versatile blend that works beautifully as espresso.</p>",
+                "fallback_to_product_description": false,
                 "width": "fit-content",
                 "max_width": "narrow",
                 "alignment": "left",
@@ -920,6 +944,8 @@
             "border_opacity": 100,
             "border_color": "",
             "border_radius": 0,
+            "decorative_shape": "none",
+            "decorative_shape_color": "",
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
@@ -967,7 +993,8 @@
         "border_color": "",
         "border_radius": 0,
         "padding-block-start": 40,
-        "padding-block-end": 40
+        "padding-block-end": 40,
+        "anchor": ""
       }
     },
     "story": {
@@ -1019,7 +1046,8 @@
         "border_color": "",
         "border_radius": 0,
         "padding-block-start": 0,
-        "padding-block-end": 0
+        "padding-block-end": 0,
+        "anchor": ""
       }
     },
     "brew_guide": {
@@ -1071,7 +1099,8 @@
         "border_color": "",
         "border_radius": 0,
         "padding-block-start": 80,
-        "padding-block-end": 80
+        "padding-block-end": 80,
+        "anchor": ""
       }
     },
     "faqs": {
@@ -1123,7 +1152,8 @@
         "border_color": "",
         "border_radius": 0,
         "padding-block-start": 48,
-        "padding-block-end": 48
+        "padding-block-end": 48,
+        "anchor": ""
       }
     },
     "product_recommendations_qggXJq": {
@@ -1134,6 +1164,7 @@
           "name": "t:names.header",
           "settings": {
             "text": "<h2>You may also like&nbsp;</h2>",
+            "fallback_to_product_description": false,
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",
@@ -1194,6 +1225,8 @@
             "ona_promo_tags": {
               "type": "ona-product-tags",
               "settings": {
+                "tag_alignment": "left",
+                "tag_font_size": 14,
                 "padding-block-start": 0,
                 "padding-block-end": 0
               },
@@ -1470,44 +1503,8 @@
         "padding-block-end": 48
       }
     },
-    "inline_cta_8ann9f": {
-      "type": "inline-cta",
-      "name": "CTA inline",
-      "settings": {
-        "text": "Not sure just yet?",
-        "heading_tag": "h2",
-        "button_label": "Try our coffee quiz",
-        "button_link": "",
-        "content_alignment": "center",
-        "content_max_width": 1200,
-        "content_gap": 64,
-        "content_gap_mobile": 24,
-        "text_font": "var(--font-heading--family)",
-        "text_weight": "400",
-        "text_size": 44,
-        "text_size_mobile": 32,
-        "button_font": "var(--font-body--family)",
-        "button_text_size": 18,
-        "button_text_size_mobile": 16,
-        "button_min_width": 250,
-        "button_padding_block": 16,
-        "button_padding_inline": 32,
-        "button_border_radius": 0,
-        "background_color": "#f5f2e8",
-        "text_color": "#500a14",
-        "button_background_color": "{{ settings.color_palette.foreground }}",
-        "button_text_color": "#f5f2e8",
-        "button_border_color": "#8c1238",
-        "padding_top": 96,
-        "padding_bottom": 96,
-        "padding_inline": 40,
-        "padding_inline_mobile": 20
-      },
-      "disabled": true
-    },
     "product_reviews_bottom": {
       "type": "section",
-      "name": "Reviews",
       "blocks": {
         "judge_me_reviews_review_widget_LLV6L8": {
           "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
@@ -1522,6 +1519,7 @@
       "block_order": [
         "judge_me_reviews_review_widget_LLV6L8"
       ],
+      "name": "Reviews",
       "settings": {
         "content_direction": "column",
         "vertical_on_mobile": true,
@@ -1557,6 +1555,41 @@
         "padding-block-start": 40,
         "padding-block-end": 40,
         "anchor": "reviews"
+      }
+    },
+    "inline_cta_8ann9f": {
+      "type": "inline-cta",
+      "disabled": true,
+      "name": "CTA inline",
+      "settings": {
+        "text": "Not sure just yet?",
+        "heading_tag": "h2",
+        "button_label": "Try our coffee quiz",
+        "button_link": "",
+        "content_alignment": "center",
+        "content_max_width": 1200,
+        "content_gap": 64,
+        "content_gap_mobile": 24,
+        "text_font": "var(--font-heading--family)",
+        "text_weight": "400",
+        "text_size": 44,
+        "text_size_mobile": 32,
+        "button_font": "var(--font-body--family)",
+        "button_text_size": 18,
+        "button_text_size_mobile": 16,
+        "button_min_width": 250,
+        "button_padding_block": 16,
+        "button_padding_inline": 32,
+        "button_border_radius": 0,
+        "background_color": "#f5f2e8",
+        "text_color": "#500a14",
+        "button_background_color": "{{ settings.color_palette.foreground }}",
+        "button_text_color": "#f5f2e8",
+        "button_border_color": "#8c1238",
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "padding_inline": 40,
+        "padding_inline_mobile": 20
       }
     }
   },
