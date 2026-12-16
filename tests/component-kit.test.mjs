@@ -312,7 +312,11 @@ test('every section carrying a form, a metafield or its own script is accounted 
     )
     .map(nameOf);
 
-  for (const [label, found] of [['form', posts], ['metafield', reads], ['script', scripted]]) {
+  /* The form probe can legitimately be empty now: both ONA enquiry forms -- barista
+     (112210) and private courses (132193) -- are Powerful Form Builder theme app embeds,
+     so no `ona-*` section posts a native {% form %} any more. The metafield and script
+     probes still have to find sections, or they have silently broken. */
+  for (const [label, found] of [['metafield', reads], ['script', scripted]]) {
     assert.ok(found.length > 0, `the ${label} probe found no sections, so it is broken`);
   }
 
@@ -725,145 +729,6 @@ test('the Learn tiles map to a block a merchant can actually add', () => {
     'the Learn row no longer rules out both rejected cards');
 });
 
-/*
- * The behavioural table said a subject setting was what stood between the three legacy forms
- * and Horizon's contact-form. It is necessary and not sufficient. The legacy forms mark name,
- * email and body required and label them visibly; blocks/contact-form.liquid has no required
- * attribute on any field, hides every label behind visually-hidden in favour of placeholders,
- * and adds a tel phone field. Swapping would relax validation, change the rendered form and
- * add a field nobody asked for -- after the documented blocker was cleared, which is the worst
- * time to discover it.
- *
- * Each of the three gap rows has to carry this itself. A reader lands on one row, and a
- * blocker recorded only in the shared paragraph is a blocker that row does not have.
- */
-test('the contact-form gap rows record the validation mismatch', () => {
-  // ona-training-form is no longer a native contact form -- /pages/barista-courses
-  // embeds Powerful Form Builder 112210 -- so ona-expericences-content is the only
-  // remaining legacy {% form 'contact' %} section the contact-form gap applies to.
-  const legacy = ['ona-expericences-content'];
-
-  for (const name of legacy) {
-    const source = readFileSync(join(root, 'sections', `${name}.liquid`), 'utf8');
-    for (const field of ['name', 'email', 'body']) {
-      const input = new RegExp(`<(?:input|textarea)[^>]*\\brequired\\b[^>]*name="contact\\[${field}\\]"`);
-      const reversed = new RegExp(`<(?:input|textarea)[^>]*name="contact\\[${field}\\]"[^>]*\\brequired\\b`);
-      assert.ok(
-        input.test(source) || reversed.test(source),
-        `${name} no longer marks contact[${field}] required; the gap rows claim all three are`
-      );
-    }
-    assert.match(source, /<label for="ona-/, `${name} no longer has visible labels; the gap rows claim it does`);
-
-    /* What the visitor gets back after submitting. The legacy forms announce; contact-form
-       moves focus and reports one field. */
-    assert.match(
-      source,
-      /role="status"/,
-      `${name} no longer announces its success line in a live region; the gap rows claim it does`
-    );
-    assert.match(
-      source,
-      /role="alert"[\s\S]{0,80}default_errors/,
-      `${name} no longer renders every error through default_errors in an alert; the gap rows claim it does`
-    );
-  }
-
-  const horizon = readFileSync(join(root, 'blocks', 'contact-form.liquid'), 'utf8');
-  /* A boolean attribute is normally written bare, so matching `required=` would miss the very
-     edit this is here to catch. aria-required="true" is present and is not validation. */
-  assert.deepEqual(
-    horizon.match(/(?<!aria-)\brequired\b/g) ?? [],
-    [],
-    'contact-form now has a required attribute; the gap rows say it has none on any field'
-  );
-  assert.match(horizon, /class="visually-hidden"/, 'contact-form no longer hides its labels; the gap rows say it does');
-  assert.match(horizon, /type="tel"/, 'contact-form no longer has the phone field the gap rows cite');
-  assert.match(horizon, /name="contact\[phone\]"/, 'contact-form no longer posts contact[phone]');
-
-  /* The response states. `default_errors` renders every error; contact-form never calls it and
-     prints the email field alone, so a missing name or message comes back with nothing shown. */
-  assert.ok(
-    !/default_errors/.test(horizon),
-    'contact-form now renders default_errors; the gap rows say it reports only the email error'
-  );
-  assert.match(horizon, /form\.errors\.messages\.email/, 'contact-form no longer reports the email error the gap rows cite');
-  assert.deepEqual(
-    horizon.match(/role="(?:status|alert)"/g) ?? [],
-    [],
-    'contact-form now has a live-region role; the gap rows say it announces nothing and moves focus instead'
-  );
-  assert.match(horizon, /autofocus/, 'contact-form no longer moves focus to its response; the gap rows cite that behaviour');
-
-  /* Every one of the three rows states it, not just the shared paragraph. */
-  const gaps = between('## Known gaps', '## Page by page');
-  for (const name of legacy) {
-    const row = gaps.split('\n').find((line) => line.startsWith(`| \`${name}\``));
-    assert.ok(row, `the Known gaps row for ${name} is gone`);
-    assert.ok(
-      /\*\*The field set and validation differ too\*\*/.test(row),
-      `the ${name} gap row no longer records the validation mismatch on its own`
-    );
-    assert.ok(
-      /\*\*The response states differ too\*\*/.test(row),
-      `the ${name} gap row no longer records the success/error mismatch on its own`
-    );
-  }
-
-  assert.ok(
-    /A subject setting is necessary and\s+\*\*not sufficient\*\*/.test(doc),
-    'the behavioural summary is back to implying a subject setting is all that is needed'
-  );
-
-  /* The blocker has to travel to wherever someone acts on it. Recording it in the gap rows and
-     leaving the page plans and the order of work saying "the subject setting has to exist
-     first" is how it gets cleared and the forms change anyway. Rather than list the places,
-     derive them: every unit of the document that raises contact[subject] as a prerequisite has
-     to raise the field set too. A table row is a unit; so is a paragraph or a numbered step. */
-  const units = [];
-  let buffer = [];
-  for (const line of doc.split('\n')) {
-    if (line.startsWith('|')) {
-      if (buffer.length) { units.push(buffer.join('\n')); buffer = []; }
-      units.push(line);
-    } else if (line.trim() === '') {
-      if (buffer.length) { units.push(buffer.join('\n')); buffer = []; }
-    } else {
-      buffer.push(line);
-    }
-  }
-  if (buffer.length) units.push(buffer.join('\n'));
-
-  /* Keyed on the token name at first, which missed the wholesale row -- it raises the same
-     blocker in words ("the subject and business fields"). The population is any unit that
-     names one of the three forms and talks about the subject at all. */
-  const prerequisite = units.filter(
-    (unit) => legacy.some((name) => unit.includes(name)) && /subject/i.test(unit)
-  );
-  assert.ok(prerequisite.length >= 2, `only ${prerequisite.length} units raise the subject blocker; the probe is broken`);
-  const silent = prerequisite.filter((unit) => !/required/.test(unit));
-  assert.deepEqual(
-    silent.map((unit) => unit.split('\n')[0].slice(0, 70)),
-    [],
-    'these units raise the fixed subject as a blocker without the field-set and validation mismatch beside it'
-  );
-
-  /* Same rule for the response states, and for the same reason: the gap rows recorded them while
-     the two page plans still ended their prerequisite list at the field set, so following the
-     plan would have cleared every listed blocker and still changed what a visitor sees after
-     submitting (Codex, #247). */
-  /* Matched on the tokens *or* the words, the same lesson the subject check learned above: the
-     table rows state the mismatch in prose ("only the email error", "no live-region role")
-     rather than naming `role="status"`, and keying on the tokens alone missed them. */
-  const quiet = prerequisite.filter(
-    (unit) => !/role="status"|role="alert"|default_errors|response state|live.region|only the email (error|field)/i.test(unit)
-  );
-  assert.deepEqual(
-    quiet.map((unit) => unit.split('\n')[0].slice(0, 70)),
-    [],
-    'these units raise the fixed subject as a blocker without the success/error mismatch beside it'
-  );
-});
 
 test('the duplication table still matches the schemas', () => {
   const groups = new Map();

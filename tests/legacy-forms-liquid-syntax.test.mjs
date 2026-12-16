@@ -43,62 +43,18 @@ test('no Liquid filter is piped inside a form tag argument list', () => {
   assert.deepEqual(offenders, [], `filters inside form tag arguments:\n${offenders.join('\n')}`);
 });
 
-test('each restored legacy enquiry form posts to Shopify contact', () => {
-  // ona-training-form.liquid is deliberately excluded: /pages/barista-courses now
-  // embeds Powerful Form Builder form 112210 (per-state routing, stored
-  // submissions, auto-reply) instead of a native contact form.
-  for (const path of [
-    'sections/ona-expericences-content.liquid',
-  ]) {
-    const source = read(path);
-    assert.match(source, /\{% form 'contact', id: form_id, class: 'ona-legacy-contact-form' %\}/, path);
-    assert.match(source, /\{% endform %\}/, path);
-    assert.match(source, /name="contact\[email\]"/, `${path} must collect the one required field`);
-    assert.match(source, /name="contact\[body\]"/, path);
-    assert.match(source, /name="contact\[subject\]"/, `${path} needs a subject so enquiries are triageable`);
-  }
-});
-
-test('each restored form only shows feedback for its own submission', () => {
-  // Shopify hands the result of a contact submission to EVERY contact form
-  // rendered on that page, so `form.posted_successfully?` alone puts "Thank you"
-  // under forms the customer never touched -- and `form.errors` puts a validation
-  // error under them too. Wholesale was the live case until ona-gust-r was
-  // removed; the guard stays because any template may render two of these at
-  // once, and the discriminator is what makes that safe. Horizon's own
-  // blocks/contact-form.liquid solves this by posting a hidden contact[id] and
-  // comparing it with form.id; mirror that rather than trusting the HTML id.
-  // Codex, PR #178.
-  // ona-training-form.liquid is excluded: it no longer renders a native contact
-  // form (it embeds Powerful Form Builder 112210), so the discriminator guard
-  // does not apply.
-  for (const path of [
-    'sections/ona-expericences-content.liquid',
-  ]) {
-    const source = read(path);
-
-    assert.match(
-      source,
-      /<input type="hidden" name="contact\[id\]" value="\{\{ form_id \}\}">/,
-      `${path} must post the discriminator Shopify compares against form.id`,
-    );
-    assert.match(
-      source,
-      /if form\.id == form_id or form\.id == blank\s*\n\s*assign form_matches = true/,
-      `${path} must derive form_matches from the posted contact[id]`,
-    );
-    assert.match(
-      source,
-      /\{% if form\.posted_successfully\? and form_matches %\}/,
-      `${path}: the success message must be gated on form_matches`,
-    );
-    assert.match(
-      source,
-      /\{% elsif form\.errors and form_matches %\}/,
-      `${path}: the error message must be gated on form_matches`,
-    );
-  }
-});
+// The two "restored legacy enquiry form" tests that lived here are gone on
+// purpose: there is no longer a native {% form 'contact' %} enquiry form in the
+// theme to guard. Both were migrated to Powerful Form Builder theme app embeds,
+// which store every submission in the app so enquiries can't be lost --
+// ona-training-form.liquid to form 112210 (PR #506, /pages/barista-courses) and
+// ona-expericences-content.liquid to form 132193
+// (/pages/private-courses-and-experiences). The per-page success/error
+// discriminator those tests checked only mattered when two native contact forms
+// could render on one page; with both forms now app-rendered divs, it no longer
+// applies. The shortcode-literal check above still guards against an app form
+// regressing to a bare "{formbuilder:NNN}", and the Liquid-structure checks
+// below still cover every .liquid file in the theme.
 
 /*
  * Tags whose body is not Liquid: everything up to the matching end tag is
