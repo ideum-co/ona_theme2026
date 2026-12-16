@@ -97,6 +97,9 @@
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     {% render 'ona-hero-intro' %}
+    {% if request.page_type == 'index' %}
+      <script src="{{ 'ona-frame-zoom.js' | asset_url }}" defer></script>
+    {% endif %}
 
     {% render 'chat-drawer' %}
 
