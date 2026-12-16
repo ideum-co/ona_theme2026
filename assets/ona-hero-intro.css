@@ -81,11 +81,6 @@
 
   #MainContent > :is(.hero-wrapper, .shopify-section:has(> .media-with-content, > .story-video, > .product-highlight, > .slideshow-section)) {
     translate: var(--ona-overlap, none);
-    transition: translate 280ms cubic-bezier(.22, 1, .36, 1);
-  }
-
-  #MainContent > .shopify-section[style*="--ona-overlap"] {
-    transition-duration: 70ms;
   }
 
   #MainContent > .ona-cover-panel {

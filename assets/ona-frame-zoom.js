@@ -17,24 +17,29 @@
   function update(now) {
     raf = 0;
     const elapsed = Math.min(32, now - previous);
-    previous = now;
+
+    const start = innerWidth < 750 ? 0.86 : 0.74;
     const targets = frames.map(el => {
       if (!motion.matches || !el.offsetHeight || el.matches(':focus-within')) return 1;
       // Top origin keeps this edge stationary. offsetHeight ignores the scale.
       const top = el.getBoundingClientRect().top;
-      const t = Math.max(0, Math.min(1, (innerHeight - top) / el.offsetHeight));
-      return 0.68 + 0.32 * t * t * (3 - 2 * t);
+      // Tall media must settle before its top leaves a short viewport.
+      const distance = Math.min(innerHeight * 0.9, el.offsetHeight);
+      const t = Math.max(0, Math.min(1, (innerHeight - top + 1) / distance));
+      return start + (1 - start) * t * t * (3 - 2 * t);
     });
     frames.forEach((el, i) => {
       const target = targets[i];
       const current = Number(el.style.scale || 1);
-      const next = target === 1 || target === 0.68 ? target :
-        target + (current - target) * Math.exp(-elapsed / 75);
+      const next = !motion.matches || el.matches(':focus-within') || !previous || target === start ? target :
+        target + (current - target) * Math.exp(-elapsed / 45);
       const value = Math.abs(next - target) < 0.0005 ? target : next;
+      if (value === current) return;
       el.style.transformOrigin = value === 1 ? '' : 'center top';
       el.style.scale = value === 1 ? '' : String(value);
       if (value !== target) schedule();
     });
+    previous = now;
   }
 
   function collect() {
