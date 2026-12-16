@@ -79,7 +79,26 @@
     from { scale: 1.085; }
   }
 
-  /* The hero already drifts inside its clipped frame. Keep section boxes in flow. */
+  #MainContent > :is(.hero-wrapper, .shopify-section:has(> .media-with-content, > .story-video, > .product-highlight, > .slideshow-section)) {
+    translate: var(--ona-overlap, none);
+    transition: translate 280ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  #MainContent > .shopify-section[style*="--ona-overlap"] {
+    transition-duration: 70ms;
+  }
+
+  #MainContent > .ona-cover-panel {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--color-background);
+  }
+
+  #MainContent > .shopify-section:focus-within {
+    translate: none;
+    transition-duration: 0s;
+  }
+
   @supports (animation-timeline: view()) and (animation-range: entry 0% entry 60%) {
     #MainContent .product-highlight[data-reveal] .product-highlight__media,
     #MainContent .story-video[data-reveal] .story-video__media {
