@@ -65,7 +65,11 @@
     {%- render 'spacing-style', settings: settings %}
   "
   {{ section.shopify_attributes }}
-  {% if section.settings.motion_reveal %}data-reveal{% endif %}
+  {% if request.page_type == 'index' and settings.story_entrance != false and request.design_mode == false %}
+    data-ona-story
+  {% elsif section.settings.motion_reveal %}
+    data-reveal
+  {% endif %}
 >
   <div class="story-video__intro">
     {%- if settings.logo != blank -%}
@@ -315,6 +319,13 @@
   "name": "t:names.story_video",
   "tag": "section",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "story_entrance",
+      "label": "Homepage story entrance",
+      "info": "Animates the introduction and zooms the video on scroll outside the editor. Overrides Reveal on scroll on the homepage.",
+      "default": true
+    },
     {
       "type": "checkbox",
       "id": "motion_reveal",

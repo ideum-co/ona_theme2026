@@ -9,7 +9,8 @@
       observer.unobserve(carousel);
       if (!motion.matches || carousel.matches(':focus-within')) continue;
       const learn = carousel.id.endsWith('__learn_with_ona');
-      const heading = carousel.querySelector('.collection-carousel__heading, h1, h2, h3, h4');
+      const story = carousel.matches('.story-video__intro');
+      const heading = carousel.querySelector('.story-video__heading, .collection-carousel__heading, h1, h2, h3, h4');
       const animations = [];
       const ease = 'cubic-bezier(.2,.75,.25,1)';
       if (heading && !heading.querySelector('a') && heading.textContent.length <= 80) {
@@ -49,14 +50,16 @@
         heading.append(original, visual);
         Promise.allSettled(animations.map(a => a.finished)).then(() => heading.replaceChildren(...original.childNodes));
       }
-      const cards = learn
+      const cards = story
+        ? '.story-video__logo, .story-video__body, .story-video__button'
+        : learn
         ? '.group-block > .group-block-content > .group-block'
         : '.collection-carousel__item, .resource-list__item';
       carousel.querySelectorAll(cards).forEach((card, i) => {
         animations.push(card.animate([
           { opacity: 0, transform: 'translateY(44px) scale(.94)' },
           { opacity: 1, transform: 'none' }
-        ], { duration: 850, delay: 160 + Math.min(i, 5) * 95, easing: ease, fill: 'backwards' }));
+        ], { duration: 850, delay: story ? (card.matches('.story-video__logo') ? 0 : 390 + i * 110) : 160 + Math.min(i, 5) * 95, easing: ease, fill: 'backwards' }));
       });
       const finish = () => animations.forEach(a => a.finish());
       carousel.addEventListener('focusin', finish);
@@ -68,7 +71,7 @@
     }
   });
   document.querySelectorAll(
-    '[data-ona-discover], #MainContent > [id$="__learn_with_ona"], #MainContent > [id$="__coffee_spotlight"]'
+    '[data-ona-story] .story-video__intro, [data-ona-discover], #MainContent > [id$="__learn_with_ona"], #MainContent > [id$="__coffee_spotlight"]'
   ).forEach(el => observer.observe(el));
 })();
 
@@ -76,7 +79,7 @@
 // the next frame's progress. Only run frames while the scale is settling.
 (function () {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  document.querySelectorAll('#MainContent .story-video[data-reveal] .story-video__media').forEach(media => {
+  document.querySelectorAll('#MainContent [data-ona-story] .story-video__media').forEach(media => {
     let frame = 0;
     let scale;
     let lastTime;

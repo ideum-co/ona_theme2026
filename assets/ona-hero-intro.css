@@ -108,7 +108,7 @@
 
   }
 
-  #MainContent .story-video[data-reveal] .story-video__player {
+  #MainContent [data-ona-story] .story-video__player {
     scale: var(--story-zoom, none);
   }
 
