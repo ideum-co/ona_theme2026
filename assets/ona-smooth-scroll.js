@@ -72,10 +72,14 @@
   }
   markOverlays(document);
 
+  // Only a genuinely open NATIVE dialog pauses momentum. We deliberately do NOT
+  // key off [aria-modal] -- some themes (ONA included) keep a custom modal like
+  // `.coffee-quiz__modal[aria-modal="true"]` in the DOM, not [hidden], even when
+  // closed; matching it would stop Lenis for good and freeze the page. Native
+  // <dialog open> is the reliable signal; custom modals manage their own scroll
+  // and carry data-lenis-prevent on their scroll area.
   function anyModalOpen() {
-    return !!document.querySelector(
-      'dialog[open]:not([data-lenis-ignore]), [aria-modal="true"]:not([hidden])'
-    );
+    return !!document.querySelector('dialog[open]:not([data-lenis-ignore])');
   }
   var paused = false;
   var mo = new MutationObserver(function () {
@@ -91,7 +95,7 @@
   mo.observe(document.documentElement, {
     subtree: true,
     attributes: true,
-    attributeFilter: ['open', 'aria-modal', 'hidden'],
+    attributeFilter: ['open'],
     childList: true,
   });
 
@@ -122,6 +126,22 @@
   // translateY proportional to the element's distance from the viewport centre,
   // so it reads 0 when centred and drifts gently at the edges. Pair with a small
   // scale in CSS so a cover image never exposes an edge gap.
+  // The hero's cover media gets the signature slow drift. We tag it here rather
+  // than thread data-parallax through hero.liquid's dozen media variants; it is
+  // object-fit:cover inside an overflow:hidden wrapper, so the CSS scale buffer
+  // keeps the drift from ever exposing an edge. Both the desktop and mobile copy
+  // are in the DOM (CSS hides one) -- tagging both is harmless.
+  function tagHeroMedia(root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll('.hero__media').forEach(function (el) {
+      if (!el.hasAttribute('data-parallax')) {
+        el.setAttribute('data-parallax', '');
+        el.setAttribute('data-parallax-speed', '0.04');
+      }
+    });
+  }
+  tagHeroMedia(document);
+
   var parallax = [];
   function collectParallax(root) {
     var scope = root && root.querySelectorAll ? root : document;
@@ -136,6 +156,9 @@
     var mid = window.innerHeight / 2;
     for (var i = 0; i < parallax.length; i++) {
       var el = parallax[i];
+      // Let a section's reveal entrance finish before parallax takes over its
+      // transform -- otherwise the two fight over the same property on arrival.
+      if (el.closest('[data-reveal]:not(.is-revealed)')) continue;
       var rect = el.getBoundingClientRect();
       // Skip work when far off-screen.
       if (rect.bottom < -200 || rect.top > window.innerHeight + 200) continue;
@@ -151,6 +174,7 @@
   // Re-arm overlays + parallax when a section re-renders (theme editor / AJAX).
   document.addEventListener('shopify:section:load', function (e) {
     markOverlays(e.target);
+    tagHeroMedia(e.target);
     collectParallax(e.target);
   });
 

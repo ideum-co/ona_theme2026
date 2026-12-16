@@ -23,6 +23,8 @@
 
 .ona-hero-intro.is-out {
   transform: translateY(-101%);
+  /* Never capture scroll or clicks once it is lifting, even mid-transition. */
+  pointer-events: none;
 }
 
 .ona-hero-intro__inner {
@@ -41,10 +43,12 @@
   color: var(--color-foreground, #470a12);
 }
 
-/* Lock scroll only while the overlay owns the screen. */
-html.ona-intro-active {
-  overflow: hidden;
-}
+/*
+ * No scroll lock: the overlay covers the view and goes pointer-events:none the
+ * instant it lifts, so there is nothing to lock -- and locking risks a page that
+ * cannot scroll if teardown is ever delayed (e.g. a backgrounded tab throttling
+ * timers). The class remains only as a hook.
+ */
 
 @media (prefers-reduced-motion: no-preference) {
   /* The mark settles from a soft blur + slight scale. */

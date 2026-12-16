@@ -107,6 +107,7 @@
       --product-highlight-button-color: {{ settings.button_text }};
     "
     {{ section.shopify_attributes }}
+    {% if section.settings.motion_reveal %}data-reveal{% endif %}
   >
     <div
       class="product-highlight__content spacing-style{% if settings.content_distribution == 'space-between' %} product-highlight__content--space-between{% endif %}{% unless has_heading %} product-highlight__content--without-heading{% endunless %}"
@@ -459,6 +460,13 @@
       "type": "spec",
       "name": "t:names.product_highlight_spec",
       "settings": [
+        {
+          "type": "checkbox",
+          "id": "motion_reveal",
+          "label": "Reveal on scroll",
+          "info": "Fades and lifts the section into place the first time it scrolls into view. Respects reduced motion; never hides content without JavaScript.",
+          "default": true
+        },
         {
           "type": "text",
           "id": "label",
