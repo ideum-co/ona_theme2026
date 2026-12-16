@@ -119,8 +119,11 @@
     // Hold the mark, then lift the loader and settle the content in behind it.
     window.setTimeout(function () {
       overlay.classList.add('is-out');
+      // Remove as soon as the lift finishes; a timed fallback covers a browser
+      // that never fires transitionend (or throttles it in a background tab).
+      overlay.addEventListener('transitionend', teardown, { once: true });
       window.setTimeout(reveal, 180);
-      window.setTimeout(teardown, 1200);
+      window.setTimeout(teardown, 1500);
       clearFailsafe();
     }, 1150);
   } catch (error) {
