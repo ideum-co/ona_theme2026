@@ -72,10 +72,14 @@
   }
   markOverlays(document);
 
+  // Only a genuinely open NATIVE dialog pauses momentum. We deliberately do NOT
+  // key off [aria-modal] -- some themes (ONA included) keep a custom modal like
+  // `.coffee-quiz__modal[aria-modal="true"]` in the DOM, not [hidden], even when
+  // closed; matching it would stop Lenis for good and freeze the page. Native
+  // <dialog open> is the reliable signal; custom modals manage their own scroll
+  // and carry data-lenis-prevent on their scroll area.
   function anyModalOpen() {
-    return !!document.querySelector(
-      'dialog[open]:not([data-lenis-ignore]), [aria-modal="true"]:not([hidden])'
-    );
+    return !!document.querySelector('dialog[open]:not([data-lenis-ignore])');
   }
   var paused = false;
   var mo = new MutationObserver(function () {
@@ -91,7 +95,7 @@
   mo.observe(document.documentElement, {
     subtree: true,
     attributes: true,
-    attributeFilter: ['open', 'aria-modal', 'hidden'],
+    attributeFilter: ['open'],
     childList: true,
   });
 
