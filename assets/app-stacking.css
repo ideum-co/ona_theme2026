@@ -98,3 +98,19 @@
   text-transform: none !important;
   box-shadow: none !important;
 }
+
+/*
+ * Keep the form flat on the page, like the native one. Globo's "Card style"
+ * Appearance toggle wraps the form in .globo-form-app.boxed-layout with a white
+ * fill, a Material drop shadow and a 2px radius -- a card the native enquiry form
+ * never had. 132193's toggle is off in the app, but the theme owns this look, so
+ * neutralise the wrapper here too: no per-form toggle (or Globo config cache) can
+ * reintroduce the card.
+ */
+#MainContent .globo-formbuilder .globo-form-app.boxed-layout {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
