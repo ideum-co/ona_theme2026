@@ -91,7 +91,7 @@
   }
 
   let frame = 0;
-  let idle;
+  const wrapper = document.querySelector(".page-wrapper");
   function reset() {
     cancelAnimationFrame(frame);
     frame = 0;
@@ -100,6 +100,7 @@
 
   function update() {
     frame = 0;
+    if (!motion.matches) return reset();
     const height = window.innerHeight;
     const offsets = panels.map(panel => {
       const rect = panel.getBoundingClientRect();
@@ -108,7 +109,7 @@
       const bottom = rect.bottom - shift;
       const span = Math.min(rect.height, height);
       if (!span || bottom <= 0 || bottom >= span) return 0;
-      return Math.min(112, span * 0.15) * Math.sin(Math.PI * bottom / span) ** 2;
+      return Math.min(80, span * (innerWidth < 750 ? 0.06 : 0.11)) * Math.sin(Math.PI * bottom / span) ** 2;
     });
     panels.forEach((panel, i) => {
       if (offsets[i]) panel.style.setProperty('--ona-overlap', '0px ' + offsets[i].toFixed(2) + 'px');
@@ -116,14 +117,17 @@
     });
   }
 
-  window.addEventListener('scroll', () => {
-    if (!motion.matches) return;
+  // Keep the overlap stable between wheel ticks and when scrolling stops.
+  function schedule() {
     if (!frame) frame = requestAnimationFrame(update);
-    clearTimeout(idle);
-    idle = setTimeout(reset, 130);
-  }, { passive: true });
-  window.addEventListener('resize', reset);
-  motion.addEventListener('change', reset);
+  }
+  wrapper?.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  document.addEventListener('focusin', schedule);
+  document.addEventListener('focusout', schedule);
+  motion.addEventListener('change', schedule);
+  schedule();
 })();
 
 /**
