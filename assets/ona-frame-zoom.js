@@ -43,6 +43,8 @@
     frames.forEach(el => resize.observe(el));
     schedule();
   }
+  // Desktop scrolls the wrapper, mobile scrolls the document.
+  document.querySelector('.page-wrapper')?.addEventListener('scroll', schedule, { passive: true });
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
   motion.addEventListener('change', schedule);
@@ -51,4 +53,29 @@
   document.addEventListener('shopify:section:load', collect);
   document.addEventListener('shopify:section:reorder', collect);
   collect();
+
+  if (!window.IntersectionObserver || !Element.prototype.animate) return;
+  const benefits = new IntersectionObserver(entries => {
+    let index = 0;
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const item = entry.target;
+      benefits.unobserve(item);
+      if (!motion.matches || item.matches(':focus-within')) continue;
+      const animation = item.animate([
+        { opacity: 0, translate: '0 30px', scale: 0.96 },
+        { opacity: 1, translate: '0 0', scale: 1 },
+      ], { duration: 750, delay: index++ * 110, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' });
+      const finish = () => animation.finish();
+      item.addEventListener('focusin', finish);
+      motion.addEventListener('change', finish);
+      animation.onfinish = animation.oncancel = () => {
+        item.removeEventListener('focusin', finish);
+        motion.removeEventListener('change', finish);
+      };
+    }
+  });
+  document.querySelectorAll(
+    '.club-benefits__inner :is(.club-benefits__benefit, .club-benefits__button, .club-benefits__carousel)'
+  ).forEach(item => benefits.observe(item));
 })();
