@@ -31,3 +31,70 @@
 .globo-form-app {
   isolation: isolate;
 }
+
+/*
+ * Make the Globo (Powerful Form Builder) embeds match the theme's own enquiry
+ * form instead of the app's generic look.
+ *
+ * Three enquiry forms are now Globo theme app embeds -- 112210 on
+ * /pages/barista-courses, 132193 on /pages/private-courses-and-experiences, and
+ * 62822 on /pages/contact -- in place of the native {% form 'contact' %}. The
+ * native form is styled by #MainContent .ona-legacy-contact-form in
+ * legacy-page-layout.css (1px currentColor borders, transparent fill, square
+ * corners, 14px/600 labels, primary-button tokens on submit). Globo instead
+ * ships grey 2px-radius fills and a magenta "SEND" button from its own CSS, so
+ * the two forms looked nothing alike.
+ *
+ * Globo styles its fields by class from its own (cross-origin) stylesheets with
+ * NO inline styles and NO !important -- measured on the live /pages/barista-
+ * courses, 2026-12-16: inputs .classic-input (bg rgb(241,241,241), radius 2px),
+ * labels .classic-label, submit `button.classic-button.submit` ("SEND") painted
+ * magenta by `.footer button.submit { background: var(--gfb-primary-color) }`.
+ * A selector led by #MainContent .globo-formbuilder (one id) outscores every
+ * Globo rule, but the app re-applies styles on hydration and we don't control
+ * its load order, so the overrides carry !important to stay deterministic.
+ *
+ * This lives here, not in legacy-page-layout.css: that sheet loads per legacy
+ * template, but the contact form sits on /pages/contact, and this file is
+ * already inlined globally (above). Values mirror .ona-legacy-contact-form;
+ * currentColor and the primary-button tokens make each form follow its band,
+ * exactly as the native one did. Verified against the live markup before commit.
+ */
+#MainContent .globo-formbuilder :is(
+  input.classic-input, textarea.classic-input,
+  input[type="text"], input[type="email"], input[type="tel"], textarea, select
+) {
+  border: 1px solid currentColor !important;
+  background: transparent !important;
+  color: inherit !important;
+  border-radius: 0 !important;
+  padding: 12px !important;
+  font: inherit !important;
+  box-shadow: none !important;
+}
+
+#MainContent .globo-formbuilder textarea {
+  resize: vertical !important;
+}
+
+#MainContent .globo-formbuilder :is(label, .classic-label) {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: inherit !important;
+  background: transparent !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+#MainContent .globo-formbuilder :is(button.classic-button.submit, button[type="submit"]) {
+  background: var(--color-primary-button-background) !important;
+  color: var(--color-primary-button-text) !important;
+  border: 1px solid var(--color-primary-button-border, transparent) !important;
+  border-radius: 0 !important;
+  font: inherit !important;
+  font-weight: 600 !important;
+  padding: 14px 28px !important;
+  width: auto !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+}
