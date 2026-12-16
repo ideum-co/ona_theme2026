@@ -11,6 +11,10 @@
   # rather than falling through to it.
   assign heading_level_size = '--font-' | append: heading_tag | append: '--size'
   assign settings = section.settings
+  assign cinematic = false
+  if request.page_type == 'index' and settings.discover_motion and request.design_mode == false
+    assign cinematic = true
+  endif
   # The preset travels as a class, which is how the theme's typography contract is entered:
   # `custom-typography` reads the variables `typography-style` writes, and a named preset
   # (h1 to h6, paragraph) carries its own rule in base.css. Without it the group of settings
@@ -94,6 +98,7 @@
 
 <div
   class="collection-carousel collection-carousel--{{ section_width }} spacing-style{% if settings.uppercase_labels %} collection-carousel--uppercase{% endif %}{% if arrows_mobile_only %} collection-carousel--arrows-mobile-only{% endif %}"
+  {% if cinematic %}data-ona-discover{% endif %}
   style="
     --section-heading-level-size: var({{ heading_level_size }});
     --collection-carousel-background: {{ settings.background_color }};
@@ -149,7 +154,7 @@
     <{{ heading_tag }}
       class="collection-carousel__heading {{ heading_preset }}{% if heading_preset == 'custom' %} custom-typography custom-font-size{% elsif heading_preset == 'rte' %} collection-carousel__heading--default{% endif %}"
       style="{%- render 'typography-style', settings: section.settings, type: 'heading' -%}"
-      {% if settings.motion_reveal %}data-reveal{% endif %}
+      {% unless cinematic %}{% if settings.motion_reveal %}data-reveal{% endif %}{% endunless %}
     >{{ settings.heading }}</{{ heading_tag }}>
   {%- endif -%}
 
@@ -388,6 +393,13 @@
     }
   ],
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "discover_motion",
+      "label": "Homepage cinematic entrance",
+      "info": "Reveals the title by letter and the cards in sequence on the storefront. Takes priority over the heading fade.",
+      "default": true
+    },
     {
       "type": "checkbox",
       "id": "motion_reveal",

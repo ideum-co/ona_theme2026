@@ -1,3 +1,71 @@
+// Keep the slider's own transforms and the original accessible heading intact.
+(function () {
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  if (!motion.matches || !window.IntersectionObserver || !Element.prototype.animate) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const carousel = entry.target;
+      observer.unobserve(carousel);
+      if (!motion.matches || carousel.matches(':focus-within')) continue;
+      const heading = carousel.querySelector('.collection-carousel__heading');
+      const animations = [];
+      const ease = 'cubic-bezier(.2,.75,.25,1)';
+      if (heading && !heading.querySelector('a') && heading.textContent.length <= 80) {
+        const original = document.createElement('span');
+        original.className = 'visually-hidden';
+        original.append(...heading.childNodes);
+        const visual = original.cloneNode(true);
+        visual.removeAttribute('class');
+        visual.setAttribute('aria-hidden', 'true');
+        const walker = document.createTreeWalker(visual, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        let index = 0;
+        for (const node of nodes) {
+          const fragment = document.createDocumentFragment();
+          for (const token of node.data.split(/(\s+)/u)) {
+            if (!token.trim()) {
+              fragment.append(token);
+              continue;
+            }
+            const word = document.createElement('span');
+            word.style.whiteSpace = 'nowrap';
+            for (const char of token) {
+              const letter = document.createElement('span');
+              letter.style.display = 'inline-block';
+              letter.textContent = char;
+              word.append(letter);
+              animations.push(letter.animate([
+                { opacity: 0, transform: 'translateY(.6em)' },
+                { opacity: 1, transform: 'none' }
+              ], { duration: 650, delay: Math.min(index++ * 24, 540), easing: ease, fill: 'backwards' }));
+            }
+            fragment.append(word);
+          }
+          node.replaceWith(fragment);
+        }
+        heading.append(original, visual);
+        Promise.allSettled(animations.map(a => a.finished)).then(() => heading.replaceChildren(...original.childNodes));
+      }
+      carousel.querySelectorAll('.collection-carousel__item').forEach((card, i) => {
+        animations.push(card.animate([
+          { opacity: 0, transform: 'translateY(44px) scale(.94)' },
+          { opacity: 1, transform: 'none' }
+        ], { duration: 850, delay: 160 + Math.min(i, 5) * 95, easing: ease, fill: 'backwards' }));
+      });
+      const finish = () => animations.forEach(a => a.finish());
+      carousel.addEventListener('focusin', finish);
+      motion.addEventListener('change', finish);
+      Promise.allSettled(animations.map(a => a.finished)).then(() => {
+        carousel.removeEventListener('focusin', finish);
+        motion.removeEventListener('change', finish);
+      });
+    }
+  });
+  document.querySelectorAll('[data-ona-discover]').forEach(el => observer.observe(el));
+})();
+
 // Let the next panel cover the departing one only while scrolling.
 // Measure the untransformed wrapper height and undo the current translation.
 (function () {
