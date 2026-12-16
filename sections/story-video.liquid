@@ -65,6 +65,7 @@
     {%- render 'spacing-style', settings: settings %}
   "
   {{ section.shopify_attributes }}
+  {% if section.settings.motion_reveal %}data-reveal{% endif %}
 >
   <div class="story-video__intro">
     {%- if settings.logo != blank -%}
@@ -314,6 +315,13 @@
   "name": "t:names.story_video",
   "tag": "section",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "motion_reveal",
+      "label": "Reveal on scroll",
+      "info": "Fades and lifts the section into place the first time it scrolls into view. Respects reduced motion; never hides content without JavaScript.",
+      "default": true
+    },
     {
       "type": "select",
       "id": "heading_tag",

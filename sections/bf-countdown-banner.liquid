@@ -69,6 +69,7 @@
     --bf-frame-color: {{ section.settings.frame_color }};
   "
   {{ section.shopify_attributes }}
+  {% if section.settings.motion_reveal %}data-reveal{% endif %}
 >
   <div class="bf-banner__inner">
     <bf-banner-countdown
@@ -495,6 +496,13 @@
   "name": "BF countdown banner",
   "tag": "section",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "motion_reveal",
+      "label": "Reveal on scroll",
+      "info": "Fades and lifts the section into place the first time it scrolls into view. Respects reduced motion; never hides content without JavaScript.",
+      "default": true
+    },
     {
       "type": "text",
       "id": "title",

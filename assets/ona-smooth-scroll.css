@@ -36,6 +36,8 @@ html.lenis body {
   [data-parallax] {
     will-change: transform;
     transform: translate3d(0, 0, 0);
-    scale: 1.08;
+    /* 1.1 = ~5% overhang each side; at speed 0.04 the drift stays well inside it,
+       so an object-fit:cover frame never shows an edge gap at the extremes. */
+    scale: 1.1;
   }
 }
