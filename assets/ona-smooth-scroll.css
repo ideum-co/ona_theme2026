@@ -1,0 +1,41 @@
+/*
+ * Smooth-scroll + parallax styles. Paired with ona-smooth-scroll.js, which only
+ * runs when motion is allowed and we are not in the theme editor -- so these
+ * `html.lenis*` rules only ever apply then (Lenis sets those classes itself).
+ * The required Lenis base rules are from the library's own recommended stylesheet.
+ */
+
+/* Lenis base (required): let the library drive scroll, keep nested overlays native. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/*
+ * Parallax media. The JS writes translate3d on these; the small scale gives the
+ * drift room so a cover image never exposes an edge gap at the extremes. Gated on
+ * motion so a reduced-motion visit (where the JS no-ops) is never left scaled.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-parallax] {
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+    scale: 1.08;
+  }
+}

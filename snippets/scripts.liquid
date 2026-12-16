@@ -99,6 +99,24 @@
   onerror="try{window.clearTimeout(window.__revealGateFailsafe);document.documentElement.classList.remove('reveal-ready')}catch(e){}"
 ></script>
 
+{%- comment -%}
+  Smooth scroll (Lenis) + parallax -- the "Lightship" motion layer. Two classic
+  scripts: lenis.min.js sets globalThis.Lenis, then ona-smooth-scroll.js reads it
+  (defer keeps them in order). Both no-op under prefers-reduced-motion and in the
+  theme editor -- the editor needs the real scrollbar to place sections -- so we
+  also skip loading them in design mode. The CSS carries Lenis's required base
+  rules plus the parallax helper.
+{%- endcomment -%}
+{%- unless request.design_mode -%}
+  {{ 'ona-smooth-scroll.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'lenis.min.js' | asset_url }}" defer="defer"></script>
+  <script
+    src="{{ 'ona-smooth-scroll.js' | asset_url }}"
+    defer="defer"
+    fetchpriority="low"
+  ></script>
+{%- endunless -%}
+
 <link
   rel="modulepreload"
   href="{{ 'utilities.js' | asset_url }}"
