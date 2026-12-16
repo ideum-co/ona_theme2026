@@ -51,9 +51,14 @@
   }
   rafId = window.requestAnimationFrame(raf);
 
-  // --- Pause momentum while an overlay owns the scroll ----------------------
-  // Mark known scrollable overlays so Lenis lets them scroll natively, and stop
-  // Lenis entirely whenever a modal dialog is open (belt and suspenders).
+  // --- Let overlays scroll natively ----------------------------------------
+  // Mark known scrollable overlays with data-lenis-prevent so Lenis never eats
+  // their scroll. We DELIBERATELY do not stop Lenis globally when a "modal" is
+  // open: that mechanism froze the whole page twice, because ONA keeps a custom
+  // `.coffee-quiz__modal[aria-modal="true"]` permanently in the DOM (and native
+  // drawers can be left [open]). Any element that must own scroll carries
+  // data-lenis-prevent; the theme's own drawers lock body scroll themselves.
+  // There is no longer any code path that can leave scroll locked.
   var OVERLAY_SCROLLERS = [
     '.cart-drawer',
     '.menu-drawer',
@@ -61,6 +66,7 @@
     'dialog [data-overflow]',
     '.predictive-search',
     '.predictive-search__results',
+    '.coffee-quiz__modal',
   ];
   function markOverlays(root) {
     var scope = root && root.querySelectorAll ? root : document;
@@ -72,32 +78,9 @@
   }
   markOverlays(document);
 
-  // Only a genuinely open NATIVE dialog pauses momentum. We deliberately do NOT
-  // key off [aria-modal] -- some themes (ONA included) keep a custom modal like
-  // `.coffee-quiz__modal[aria-modal="true"]` in the DOM, not [hidden], even when
-  // closed; matching it would stop Lenis for good and freeze the page. Native
-  // <dialog open> is the reliable signal; custom modals manage their own scroll
-  // and carry data-lenis-prevent on their scroll area.
-  function anyModalOpen() {
-    return !!document.querySelector('dialog[open]:not([data-lenis-ignore])');
-  }
+  // Kept only so other code (OnaMotion.stop/start) can still pause momentum
+  // explicitly, e.g. a bespoke overlay. Nothing pauses it automatically.
   var paused = false;
-  var mo = new MutationObserver(function () {
-    var open = anyModalOpen();
-    if (open && !paused) {
-      lenis.stop();
-      paused = true;
-    } else if (!open && paused) {
-      lenis.start();
-      paused = false;
-    }
-  });
-  mo.observe(document.documentElement, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['open'],
-    childList: true,
-  });
 
   // --- Smooth same-page anchor jumps ---------------------------------------
   function headerOffset() {
