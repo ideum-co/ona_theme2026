@@ -1,0 +1,64 @@
+{%- comment -%}
+  "Lightship" hero intro — a cream loader carrying the ONA mark lifts away to reveal
+  the homepage hero, whose title then settles in word by word (ona-hero-intro.js +
+  .css). Homepage only, and never in the theme editor: it needs the real scrollbar
+  and would replay on every tweak.
+
+  The inline script below is the gate. It shows the overlay and arms the sequence
+  ONLY when motion is allowed and the intro has not already played this session
+  (sessionStorage), and sets a 4s failsafe that lifts the overlay and reveals the
+  title even if the module 404s, is blocked, or hangs -- the `onerror` on the module
+  tag lifts it at once. So the worst case is a missed animation, never hidden content.
+{%- endcomment -%}
+{%- if request.design_mode == false and template.name == 'index' -%}
+  {{ 'ona-hero-intro.css' | asset_url | stylesheet_tag }}
+
+  <div id="ona-hero-intro" class="ona-hero-intro" aria-hidden="true" hidden>
+    <div class="ona-hero-intro__inner">
+      {%- if settings.logo != blank -%}
+        {{
+          settings.logo
+          | image_url: height: 160
+          | image_tag: loading: 'eager', fetchpriority: 'high', class: 'ona-hero-intro__mark', alt: ''
+        }}
+      {%- else -%}
+        <span class="ona-hero-intro__wordmark">{{ shop.name }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        if (
+          window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+          !sessionStorage.getItem('ona-intro-shown')
+        ) {
+          var ov = document.getElementById('ona-hero-intro');
+          if (ov) {
+            ov.hidden = false;
+            document.documentElement.classList.add('ona-intro-active');
+            window.__onaIntroFailsafe = window.setTimeout(function () {
+              try {
+                ov.classList.add('is-out');
+                document.querySelectorAll('.ona-word, .ona-reveal-blk').forEach(function (el) {
+                  el.classList.add('is-in');
+                });
+                window.setTimeout(function () {
+                  if (ov.parentNode) ov.remove();
+                }, 700);
+                document.documentElement.classList.remove('ona-intro-active');
+              } catch (e) {}
+            }, 4000);
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script
+    src="{{ 'ona-hero-intro.js' | asset_url }}"
+    defer="defer"
+    onerror="try{window.clearTimeout(window.__onaIntroFailsafe);var o=document.getElementById('ona-hero-intro');if(o)o.remove();document.documentElement.classList.remove('ona-intro-active')}catch(e){}"
+  ></script>
+{%- endif -%}
