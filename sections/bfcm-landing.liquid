@@ -407,6 +407,12 @@
   .bfcm-landing[data-phase='live'] .bfcm-landing__shop-live { display: inline; }
   .bfcm-landing[data-phase='live'] .bfcm-landing__form button { background: transparent; color: var(--bfcm-cream, #f4f3e9); }
 
+  /* Once the sale has ended, this year's dates and the "on sale now" heading
+     are stale next to "That's a wrap" -- drop both rather than leave last
+     year's copy visible for the eleven months until the next campaign. */
+  .bfcm-landing[data-phase='ended'] .bfcm-landing__dates { display: none; }
+  .bfcm-landing[data-phase='ended'] .bfcm-landing__products .bfcm-landing__section-title { display: none; }
+
   .bfcm-landing__button:hover, .bfcm-landing__form button:hover { opacity: 0.85; }
   .bfcm-landing__button:focus-visible,
   .bfcm-landing a:focus-visible,
