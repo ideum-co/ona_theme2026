@@ -8,7 +8,8 @@
       const carousel = entry.target;
       observer.unobserve(carousel);
       if (!motion.matches || carousel.matches(':focus-within')) continue;
-      const heading = carousel.querySelector('.collection-carousel__heading');
+      const learn = carousel.id.endsWith('__learn_with_ona');
+      const heading = carousel.querySelector('.collection-carousel__heading, h1, h2, h3, h4');
       const animations = [];
       const ease = 'cubic-bezier(.2,.75,.25,1)';
       if (heading && !heading.querySelector('a') && heading.textContent.length <= 80) {
@@ -48,7 +49,10 @@
         heading.append(original, visual);
         Promise.allSettled(animations.map(a => a.finished)).then(() => heading.replaceChildren(...original.childNodes));
       }
-      carousel.querySelectorAll('.collection-carousel__item').forEach((card, i) => {
+      const cards = learn
+        ? '.group-block > .group-block-content > .group-block'
+        : '.collection-carousel__item, .resource-list__item';
+      carousel.querySelectorAll(cards).forEach((card, i) => {
         animations.push(card.animate([
           { opacity: 0, transform: 'translateY(44px) scale(.94)' },
           { opacity: 1, transform: 'none' }
@@ -63,7 +67,52 @@
       });
     }
   });
-  document.querySelectorAll('[data-ona-discover]').forEach(el => observer.observe(el));
+  document.querySelectorAll(
+    '[data-ona-discover], #MainContent > [id$="__learn_with_ona"], #MainContent > [id$="__coffee_spotlight"]'
+  ).forEach(el => observer.observe(el));
+})();
+
+// Measure the stationary player wrapper, so scaling the video never changes
+// the next frame's progress. Only run frames while the scale is settling.
+(function () {
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  document.querySelectorAll('#MainContent .story-video[data-reveal] .story-video__media').forEach(media => {
+    let frame = 0;
+    let scale;
+    let lastTime;
+    function update(time) {
+      frame = 0;
+      if (!motion.matches || media.matches(':focus-within')) {
+        media.style.removeProperty('--story-zoom');
+        scale = undefined;
+        return;
+      }
+      const player = [...media.children].find(child => child.offsetHeight);
+      if (!player) return;
+      const rect = player.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / rect.height));
+      const target = 0.72 + 0.28 * progress * progress * (3 - 2 * progress);
+      const elapsed = Math.min(32, time - lastTime || 16);
+      lastTime = time;
+      if (scale === undefined || progress === 0) scale = target;
+      const smoothing = 85 * Math.min(1, (1 - progress) * 4);
+      scale = smoothing ? scale + (target - scale) * (1 - Math.exp(-elapsed / smoothing)) : target;
+      if (Math.abs(target - scale) < 0.0005) scale = target;
+      if (scale === 1) media.style.removeProperty('--story-zoom');
+      else media.style.setProperty('--story-zoom', scale.toFixed(5));
+      if (scale !== target) schedule();
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    motion.addEventListener('change', schedule);
+    media.addEventListener('focusin', schedule);
+    media.addEventListener('focusout', schedule);
+    if (window.ResizeObserver) new ResizeObserver(schedule).observe(media);
+    schedule();
+  });
 })();
 
 // Let the next panel cover the departing one only while scrolling.
@@ -71,7 +120,7 @@
 (function () {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const panels = [...document.querySelectorAll(
-    '#MainContent > .hero-wrapper, #MainContent > .shopify-section:has(> .media-with-content, > .story-video, > .product-highlight, > .slideshow-section)'
+    '#MainContent > .hero-wrapper, #MainContent > .shopify-section:has(> .media-with-content, > .product-highlight, > .slideshow-section)'
   )].filter(panel => panel.nextElementSibling);
   if (!panels.length) return;
   for (const panel of panels) {
