@@ -79,38 +79,14 @@
     from { scale: 1.085; }
   }
 
-  /* Keep the natural document flow. The following panel paints over the
-     outgoing scene while its media retreats. Leave commerce widgets alone. */
-  @supports (animation-timeline: view()) {
-    #MainContent > :is(.hero-wrapper, .shopify-section:has(> .media-with-content[data-reveal], > .story-video[data-reveal])):not(:last-child) {
-      position: relative;
-      z-index: 0;
-      animation: ona-scene-exit linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
-
-    #MainContent > .shopify-section:has(> .bf-banner, > .media-with-content, > .story-video, > .section-resource-list) {
-      position: relative;
-      isolation: isolate;
-      background-color: var(--color-background);
-    }
-
-    #MainContent > .shopify-section:focus-within {
-      translate: none !important;
-    }
-
+  /* The hero already drifts inside its clipped frame. Keep section boxes in flow. */
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 60%) {
     #MainContent .product-highlight[data-reveal] .product-highlight__media,
     #MainContent .story-video[data-reveal] .story-video__media {
-      animation: ona-media-open linear both;
+      animation: ona-media-open linear backwards;
       animation-timeline: view();
-      animation-range: entry 0% cover 48%;
+      animation-range: entry 0% entry 60%;
     }
-  }
-
-  @keyframes ona-scene-exit {
-    from { translate: 0 0; }
-    to { translate: 0 min(24svh, 24%); }
   }
 
   @keyframes ona-media-open {

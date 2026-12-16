@@ -2,12 +2,7 @@
  * ONA smooth scroll + parallax — the "Lightship" feel, adapted for Shopify.
  *
  * Two things the theme's reveal engine (reveal-on-scroll.js) does not do:
- *   1. Momentum smooth scroll, via Lenis (assets/lenis.min.js, loaded first).
- *      Lenis keeps the NATIVE scrollbar and scroll position and only eases the
- *      wheel/touch delta, so `position: sticky`/`fixed`, the header and the
- *      cart/menu drawers keep working -- unlike Locomotive, which transforms the
- *      scroll container and breaks them. That is why we use Lenis, not the stack
- *      the reference site (lightshiprv.com) happens to ship.
+ *   1. Lenis eases anchor jumps only. Wheel, trackpad and touch stay native.
  *   2. A light parallax on `[data-parallax]` media.
  *
  * Hard guards -- we never fight the platform:
@@ -37,11 +32,8 @@
   var lenis = new window.Lenis({
     duration: 1.1,
     easing: expoOut,
-    smoothWheel: true,
-    // Leave touch to the OS: hijacked momentum on phones feels worse than native.
-    smoothTouch: false,
-    touchMultiplier: 1.6,
-    wheelMultiplier: 1,
+    smoothWheel: false,
+    syncTouch: false,
   });
 
   var rafId;
