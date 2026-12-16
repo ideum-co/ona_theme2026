@@ -1,3 +1,53 @@
+// Let the next panel cover the departing one only while scrolling.
+// Measure the untransformed wrapper height and undo the current translation.
+(function () {
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const panels = [...document.querySelectorAll(
+    '#MainContent > .hero-wrapper, #MainContent > .shopify-section:has(> .media-with-content, > .story-video, > .product-highlight, > .slideshow-section)'
+  )].filter(panel => panel.nextElementSibling);
+  if (!panels.length) return;
+  for (const panel of panels) {
+    let next = panel.nextElementSibling;
+    while (next && (!next.offsetHeight || next.querySelector('.floating-badge'))) next = next.nextElementSibling;
+    if (next) next.classList.add('ona-cover-panel');
+  }
+
+  let frame = 0;
+  let idle;
+  function reset() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    for (const panel of panels) panel.style.removeProperty('--ona-overlap');
+  }
+
+  function update() {
+    frame = 0;
+    const height = window.innerHeight;
+    const offsets = panels.map(panel => {
+      const rect = panel.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > 120 || panel.matches(':focus-within')) return 0;
+      const shift = parseFloat(getComputedStyle(panel).translate.split(' ')[1]) || 0;
+      const bottom = rect.bottom - shift;
+      const span = Math.min(rect.height, height);
+      if (!span || bottom <= 0 || bottom >= span) return 0;
+      return Math.min(112, span * 0.15) * Math.sin(Math.PI * bottom / span) ** 2;
+    });
+    panels.forEach((panel, i) => {
+      if (offsets[i]) panel.style.setProperty('--ona-overlap', '0px ' + offsets[i].toFixed(2) + 'px');
+      else panel.style.removeProperty('--ona-overlap');
+    });
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!motion.matches) return;
+    if (!frame) frame = requestAnimationFrame(update);
+    clearTimeout(idle);
+    idle = setTimeout(reset, 130);
+  }, { passive: true });
+  window.addEventListener('resize', reset);
+  motion.addEventListener('change', reset);
+})();
+
 /**
  * Hero intro sequence (homepage only). The inline script in snippets/ona-hero-intro
  * .liquid has already decided WHETHER to play -- it shows the overlay and adds
