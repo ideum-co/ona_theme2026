@@ -106,16 +106,10 @@
       animation-range: entry 0% entry 60%;
     }
 
-    #MainContent .story-video[data-reveal] .story-video__media:not(:focus-within) {
-      animation: ona-story-open linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
   }
 
-  @keyframes ona-story-open {
-    from { scale: .72; }
-    to { scale: 1; }
+  #MainContent .story-video[data-reveal] .story-video__player {
+    scale: var(--story-zoom, none);
   }
 
   @keyframes ona-media-open {
