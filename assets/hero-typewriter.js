@@ -19,6 +19,7 @@ const prefersReduced = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function typeHeading(hero) {
+  if (document.documentElement.classList.contains('ona-intro-active')) return;
   const title = hero.querySelector('.hero__content-wrapper > .text-block:first-child');
   if (!title || title.dataset.typed) return;
 

@@ -47,7 +47,7 @@
   }
 
   try {
-    var hero = document.querySelector('.hero--animate-content, .hero, [class*="hero"]');
+    var hero = document.querySelector('#MainContent .hero');
     var wrap = hero && (hero.querySelector('.hero__content-wrapper') || hero);
 
     var title = null;
@@ -122,10 +122,10 @@
       // Remove as soon as the lift finishes; a timed fallback covers a browser
       // that never fires transitionend (or throttles it in a background tab).
       overlay.addEventListener('transitionend', teardown, { once: true });
-      window.setTimeout(reveal, 180);
+      window.setTimeout(reveal, 380);
       window.setTimeout(teardown, 1500);
       clearFailsafe();
-    }, 1150);
+    }, 740);
   } catch (error) {
     // Anything unexpected: show everything, lift the loader, stand down.
     reveal();
