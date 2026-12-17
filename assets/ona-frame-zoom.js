@@ -7,8 +7,7 @@
     subscribeSelector,
   ].join(',');
   let frames = [];
-  let subscribe;
-  let backgrounds = [];
+  let windows = [];
   let raf = 0;
   const resize = new ResizeObserver(schedule);
 
@@ -29,22 +28,20 @@
       const t = Math.max(0, Math.min(1, (innerHeight - top + 1) / distance));
       return start + (1 - start) * t;
     });
-    // Measure the unscaled frame. Only the clipped background moves behind the copy.
-    if (subscribe && backgrounds.length) {
-      const height = subscribe.offsetHeight;
-      const top = subscribe.getBoundingClientRect().top;
-      // Counter the scroll by 10%, centering the crop at the viewport midpoint.
+    // Measure stationary frames before writing transforms to their cropped media.
+    const positions = windows.map(({ frame }) => frame.getBoundingClientRect().top);
+    windows.forEach(({ frame, media, speed }, i) => {
+      const height = frame.offsetHeight;
       const travel = (innerHeight + height) / 2;
-      const distance = Math.max(-travel, Math.min(travel, travel - height - top));
+      const distance = Math.max(-travel, Math.min(travel, travel - height - positions[i]));
       const active = motion.matches && height > 0;
-      const offset = active ? `0 ${(distance * 0.1).toFixed(2)}px` : '';
-      // Reserve the full travel on either side, including a pixel for rounding.
-      const scale = active ? String(1 + (travel * 0.2 + 2) / height) : '';
-      for (const media of backgrounds) {
-        if (media.style.translate !== offset) media.style.translate = offset;
-        if (media.style.scale !== scale) media.style.scale = scale;
+      const offset = active ? `0 ${(distance * speed).toFixed(2)}px` : '';
+      const scale = active ? String(1 + 2 * (travel * speed + 1) / height) : '';
+      for (const image of media) {
+        if (image.style.translate !== offset) image.style.translate = offset;
+        if (image.style.scale !== scale) image.style.scale = scale;
       }
-    }
+    });
     frames.forEach((el, i) => {
       // Use the same scroll sample as the background, without a trailing animation.
       const value = targets[i];
@@ -57,8 +54,24 @@
   function collect() {
     resize.disconnect();
     frames = [...document.querySelectorAll(selector)];
-    subscribe = document.querySelector(subscribeSelector);
-    backgrounds = subscribe?.querySelectorAll('.slide__image-container > :is(.slide__image, .slide__video, .slide__video-poster)') ?? [];
+    windows = [];
+    const subscribe = document.querySelector(subscribeSelector);
+    if (subscribe) {
+      windows.push({
+        frame: subscribe,
+        media: subscribe.querySelectorAll('.slide__image-container > :is(.slide__image, .slide__video, .slide__video-poster)'),
+        speed: 0.1,
+      });
+    }
+    const find = document.querySelector('[id$="__find_ona"] .media-with-content > .media-block:not(.media-block--contain)');
+    const photo = find?.querySelector(':scope > img.media-block__media');
+    if (photo) {
+      windows.push({ frame: find, media: [photo], speed: 0.05 });
+      resize.observe(find);
+      // Lazy content above Find ONA can shift its position without scrolling.
+      const main = find.closest("main");
+      if (main) resize.observe(main);
+    }
     frames.forEach(el => resize.observe(el));
     schedule();
   }
