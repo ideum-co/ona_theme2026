@@ -1,11 +1,14 @@
 (() => {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const subscribeSelector = '[id$="__slideshow_nBcaMx"] .slideshow-section > slideshow-component';
   const selector = [
     '[data-story-zoom] .story-video__desktop-player',
     '[data-story-zoom] .story-video__mobile-player',
-    '[id$="__slideshow_nBcaMx"] .slideshow-section > slideshow-component',
+    subscribeSelector,
   ].join(',');
   let frames = [];
+  let subscribe;
+  let backgrounds = [];
   let raf = 0;
   let previous = 0;
   const resize = new ResizeObserver(schedule);
@@ -28,6 +31,20 @@
       const t = Math.max(0, Math.min(1, (innerHeight - top + 1) / distance));
       return start + (1 - start) * t * t * (3 - 2 * t);
     });
+    // Measure the unscaled frame. Only the clipped background moves behind the copy.
+    if (subscribe && backgrounds.length) {
+      const height = subscribe.offsetHeight;
+      const top = subscribe.getBoundingClientRect().top;
+      const strength = innerWidth < 750 ? 0.05 : innerWidth < 990 ? 0.10 : 0.15;
+      const progress = Math.max(-1, Math.min(1, (innerHeight - height - 2 * top) / (innerHeight + height)));
+      const active = motion.matches && height > 0;
+      const offset = active ? `0 ${(progress * strength * height / 2).toFixed(2)}px` : '';
+      const scale = active ? String(1 + strength + 2 / height) : '';
+      for (const media of backgrounds) {
+        if (media.style.translate !== offset) media.style.translate = offset;
+        if (media.style.scale !== scale) media.style.scale = scale;
+      }
+    }
     frames.forEach((el, i) => {
       const target = targets[i];
       const current = Number(el.style.scale || 1);
@@ -45,6 +62,8 @@
   function collect() {
     resize.disconnect();
     frames = [...document.querySelectorAll(selector)];
+    subscribe = document.querySelector(subscribeSelector);
+    backgrounds = subscribe?.querySelectorAll('.slide__image-container > :is(.slide__image, .slide__video, .slide__video-poster)') ?? [];
     frames.forEach(el => resize.observe(el));
     schedule();
   }
