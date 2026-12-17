@@ -33,11 +33,13 @@
     if (subscribe && backgrounds.length) {
       const height = subscribe.offsetHeight;
       const top = subscribe.getBoundingClientRect().top;
-      const strength = innerWidth < 750 ? 0.05 : innerWidth < 990 ? 0.10 : 0.15;
-      const progress = Math.max(-1, Math.min(1, (innerHeight - height - 2 * top) / (innerHeight + height)));
+      // Counter the scroll by 10%, centering the crop at the viewport midpoint.
+      const travel = (innerHeight + height) / 2;
+      const distance = Math.max(-travel, Math.min(travel, travel - height - top));
       const active = motion.matches && height > 0;
-      const offset = active ? `0 ${(progress * strength * height / 2).toFixed(2)}px` : '';
-      const scale = active ? String(1 + strength + 2 / height) : '';
+      const offset = active ? `0 ${(distance * 0.1).toFixed(2)}px` : '';
+      // Reserve the full travel on either side, including a pixel for rounding.
+      const scale = active ? String(1 + (travel * 0.2 + 2) / height) : '';
       for (const media of backgrounds) {
         if (media.style.translate !== offset) media.style.translate = offset;
         if (media.style.scale !== scale) media.style.scale = scale;
