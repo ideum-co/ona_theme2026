@@ -163,3 +163,23 @@
     filter: blur(0);
   }
 }
+
+/* Brew Club: keep the copy in flow so longer translations can grow the frame. */
+[id$="__slideshow_nBcaMx"] .slideshow-section > .slideshow--single-media {
+  grid-column: 1 / -1;
+  width: calc(100% - 16px);
+  justify-self: center;
+  border-radius: 12px;
+  overflow: clip;
+}
+
+[id$="__slideshow_nBcaMx"] .slideshow--single-media slideshow-slides {
+  min-height: max(0px, calc(80svh - var(--header-height, 66px)));
+}
+
+@media (min-width: 1000px) {
+  [id$="__slideshow_nBcaMx"] .slideshow--single-media slideshow-slides {
+    min-height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}
