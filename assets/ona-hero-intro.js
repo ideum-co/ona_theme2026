@@ -76,7 +76,7 @@
 })();
 
 
-// Let the next panel cover the departing one only while scrolling.
+// Keep the departing panel behind the next one until it is fully offscreen.
 // Measure the untransformed wrapper height and undo the current translation.
 (function () {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -104,12 +104,15 @@
     const height = window.innerHeight;
     const offsets = panels.map(panel => {
       const rect = panel.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > 120 || panel.matches(':focus-within')) return 0;
+      if (panel.matches(':focus-within')) return 0;
       const shift = parseFloat(getComputedStyle(panel).translate.split(' ')[1]) || 0;
       const bottom = rect.bottom - shift;
       const span = Math.min(rect.height, height);
-      if (!span || bottom <= 0 || bottom >= span) return 0;
-      return Math.min(80, span * (innerWidth < 750 ? 0.06 : 0.11)) * Math.sin(Math.PI * bottom / span) ** 2;
+      const limit = Math.min(80, span * (innerWidth < 750 ? 0.06 : 0.11));
+      if (!span || bottom >= span || bottom <= -limit) return 0;
+      // Monotonic smoothstep. Never unwind the overlap during the same exit.
+      const progress = 1 - Math.max(0, bottom) / span;
+      return limit * progress * progress * (3 - 2 * progress);
     });
     panels.forEach((panel, i) => {
       if (offsets[i]) panel.style.setProperty('--ona-overlap', '0px ' + offsets[i].toFixed(2) + 'px');
